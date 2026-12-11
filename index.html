@@ -175,7 +175,7 @@
           </p>
         </div>
 
-        <!-- 8 категорий бытовых услуг с фото-обложками и SVG-иконками -->
+        <!-- 10 категорий бытовых услуг с фото-обложками и SVG-иконками (включая Натяжные потолки) -->
         <div id="categoryGrid" class="grid grid-cols-2 gap-2.5"></div>
 
         <!-- Блок 1: Форма срочной заявки -->
@@ -542,7 +542,7 @@
 
       <!-- Профиль и прайс-лист мастера -->
       <div id="masterProfileSubView" class="hidden space-y-3.5">
-        <div class="pro-card-glass rounded-3xl p-4 space-y-3">
+          <!-- Сектор 6 (300..360 deg, центр 330 deg): ТОП 3д -->
           <div class="text-xs font-black uppercase text-emerald-400">⚙️ Анкета мастера / бригады</div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -739,21 +739,22 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- CRM-АДМИНКА (УПРАВЛЕНИЕ МАСТЕРАМИ, РЕЙТИНГАМИ И ЗАЯВКАМИ)            -->
+  <!-- CRM-АДМИНКА (ПОЛНОЕ УПРАВЛЕНИЕ МАСТЕРАМИ, ЗАЯВКАМИ И ЗАКАЗЧИКАМИ)    -->
   <!-- ===================================================================== -->
   <div id="adminModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col">
     <div class="w-full max-w-2xl mx-auto flex-1 flex flex-col bg-[#0b1119] border-x border-emerald-500/25 overflow-hidden">
       <div class="p-3.5 bg-[#111924] border-b border-emerald-500/25 flex items-center justify-between">
         <div>
           <div class="text-xs font-black text-amber-300">👑 CRM-АДМИНКА • МАСТЕР ПРО СПб/ЛО</div>
-          <div id="adminLiveSummaryBar" class="text-[10px] text-emerald-400 font-bold">Активных мастеров на линии...</div>
+          <div id="adminLiveSummaryBar" class="text-[10px] text-emerald-400 font-bold">Синхронизация базы...</div>
         </div>
         <button type="button" onclick="closeAdminModal()" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-extrabold text-white">✕ Закрыть</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-1 p-2 bg-[#0f1722] border-b border-white/10">
-        <button id="admTabOverviewBtn" type="button" onclick="switchAdminTab('overview')" class="py-2 rounded-xl pro-accent-btn text-xs font-black">📊 Заявки и радар</button>
-        <button id="admTabMastersBtn" type="button" onclick="switchAdminTab('masters')" class="py-2 rounded-xl text-slate-400 text-xs font-bold">🛠️ База мастеров</button>
+      <div class="grid grid-cols-3 gap-1 p-2 bg-[#0f1722] border-b border-white/10">
+        <button id="admTabOverviewBtn" type="button" onclick="switchAdminTab('overview')" class="py-2 rounded-xl pro-accent-btn text-xs font-black">📊 Обзор и заявки</button>
+        <button id="admTabMastersBtn" type="button" onclick="switchAdminTab('masters')" class="py-2 rounded-xl text-slate-400 text-xs font-bold">🛠️ Мастера</button>
+        <button id="admTabUsersBtn" type="button" onclick="switchAdminTab('users')" class="py-2 rounded-xl text-slate-400 text-xs font-bold">👥 Заказчики</button>
       </div>
 
       <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
@@ -770,8 +771,231 @@
         </div>
 
         <div id="admMastersView" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <button
+              type="button"
+              onclick="openAdminEditMasterModal('')"
+              class="flex-1 py-3 rounded-2xl pro-accent-btn text-xs font-black uppercase shadow-lg"
+            >
+              + Добавить мастера / бригаду вручную
+            </button>
+            <button
+              type="button"
+              onclick="resetDefaultMastersCatalog()"
+              title="Сбросить каталог к заводским 10 мастерам"
+              class="px-3 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300 shrink-0"
+            >
+              🔄 Сброс
+            </button>
+          </div>
+          <input
+            id="adminMastersSearchInput"
+            type="text"
+            oninput="renderAdminData()"
+            placeholder="Поиск мастера по имени, категории (потолки, сантехника...) или району..."
+            class="w-full bg-[#111924] text-white text-xs rounded-xl px-3.5 py-2.5 border border-white/15 outline-none focus:border-emerald-400"
+          />
           <div id="adminMastersList" class="space-y-2.5"></div>
         </div>
+
+        <div id="admUsersView" class="hidden space-y-3">
+          <div id="adminUsersList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ / СОЗДАНИЯ МАСТЕРА В АДМИНКЕ -->
+  <div id="adminEditMasterBackdrop" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-[#111924] border border-emerald-500/45 rounded-3xl p-4 space-y-3 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span id="admEditMasterTitle" class="text-xs font-black uppercase text-emerald-400">Редактирование мастера</span>
+        <button type="button" onclick="closeAdminEditMasterModal()" class="w-8 h-8 rounded-xl bg-white/10 text-white text-xs font-bold">✕</button>
+      </div>
+
+      <input id="admEditMId" type="hidden" />
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Имя мастера / Бригада</label>
+          <input id="admEditMName" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Основная категория</label>
+          <select id="admEditMCategory" onchange="renderAdminEditMasterExtraCatsPills()" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none">
+            <option value="Натяжные потолки">✨ Натяжные потолки</option>
+            <option value="Муж на час">🔨 Муж на час</option>
+            <option value="Сантехника">🚰 Сантехника 24/7</option>
+            <option value="Электрика">⚡ Электрика</option>
+            <option value="Сборка мебели">🛋️ Сборка мебели</option>
+            <option value="Грузчики">🚚 Грузчики & Газель</option>
+            <option value="Замки и окна">🔑 Замки & Окна ПВХ</option>
+            <option value="Бытовая техника">🧺 Ремонт техники</option>
+            <option value="Ремонт и отделка">🧱 Ремонт и отделка</option>
+            <option value="Клининг">🧹 Клининг & Уборка</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Район / Метро (СПб и ЛО)</label>
+          <input id="admEditMDistrict" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Telegram ID / Телефон</label>
+          <input id="admEditMTgId" type="text" placeholder="7888338806 или +7 (812)..." class="w-full bg-[#0b1119] text-white text-xs font-mono rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Рейтинг</label>
+          <input id="admEditMRating" type="text" value="5.00" class="w-full bg-[#0b1119] text-amber-300 font-bold text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Бейдж / Статус</label>
+          <select id="admEditMBadge" class="w-full bg-[#0b1119] text-emerald-300 font-bold text-xs rounded-xl px-2.5 py-2 border border-white/15 outline-none">
+            <option value="VERIFIED">✓ ПРОВЕРЕН</option>
+            <option value="VIP • TOP">⚡ VIP • TOP</option>
+            <option value="БРИГАДА ПРО">🛠️ БРИГАДА</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Модерация</label>
+          <select id="admEditMStatus" class="w-full bg-[#0b1119] text-white font-bold text-xs rounded-xl px-2.5 py-2 border border-white/15 outline-none">
+            <option value="approved">✅ Опубликован</option>
+            <option value="pending">⏳ На проверке</option>
+            <option value="rejected">🚫 Скрыт</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Опыт и регалии</label>
+          <input id="admEditMExp" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Базовая цена «от» (₽)</label>
+          <input id="admEditMBasePrice" type="number" value="1200" class="w-full bg-[#0b1119] text-emerald-300 font-black text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Описание / Инструмент / Гарантия</label>
+        <textarea id="admEditMBio" rows="2" class="w-full bg-[#0b1119] text-white text-xs rounded-xl p-2.5 border border-white/15 outline-none"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Дополнительные направления мастера</label>
+        <div id="admEditMExtraCatsPills" class="flex flex-wrap gap-1.5 bg-[#0b1119] p-2 rounded-xl border border-white/15"></div>
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Заметка админа</label>
+        <input id="admEditMNote" type="text" placeholder="Например: @username или пометка по договору" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 bg-black/40 p-2.5 rounded-xl border border-white/10 text-[11px]">
+        <label class="flex items-center gap-1.5 font-bold text-emerald-400 cursor-pointer">
+          <input id="admEditMVerified" type="checkbox" checked class="accent-emerald-400" />
+          <span>✓ Проверен</span>
+        </label>
+        <label class="flex items-center gap-1.5 font-bold text-amber-300 cursor-pointer">
+          <input id="admEditMBoosted" type="checkbox" class="accent-amber-400" />
+          <span>⚡ ТОП-буст</span>
+        </label>
+        <label class="flex items-center gap-1.5 font-bold text-emerald-300 cursor-pointer">
+          <input id="admEditMOnline" type="checkbox" checked class="accent-emerald-400" />
+          <span>🟢 На линии</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-emerald-300 cursor-pointer">
+          <span>📷 Заменить фото</span>
+          <input type="file" accept="image/*" class="hidden" onchange="handleAdminEditMasterPhoto(event)" />
+        </label>
+        <img id="admEditMPhotoPreview" class="w-12 h-12 rounded-xl object-cover border border-emerald-400/40" />
+      </div>
+
+      <button type="button" onclick="saveAdminEditedMaster()" class="w-full py-3.5 rounded-2xl pro-accent-btn text-xs font-black uppercase shadow-lg">
+        💾 Сохранить изменения мастера
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ПОЛНОЙ АНКЕТЫ МАСТЕРА В АДМИНКЕ -->
+  <div id="adminMasterProfileViewBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#111924] border border-emerald-500/45 rounded-3xl p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black uppercase text-emerald-400">Анкета мастера</span>
+        <button type="button" onclick="closeAdminMasterProfileView()" class="w-8 h-8 rounded-xl bg-white/10 text-white text-xs font-bold">✕</button>
+      </div>
+      <img id="admViewMasterPhoto" src="" class="w-full h-48 object-cover rounded-2xl border border-emerald-500/30" />
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="admViewMasterName" class="text-lg font-black text-white"></h3>
+          <span id="admViewMasterStatusChip" class="text-[10px] font-black px-2.5 py-1 rounded-full"></span>
+        </div>
+        <div id="admViewMasterMeta" class="text-xs text-emerald-300 font-bold"></div>
+        <div id="admViewMasterCategories" class="text-xs text-amber-300 font-semibold"></div>
+        <div id="admViewMasterDistrict" class="text-xs text-slate-300"></div>
+        <div id="admViewMasterBio" class="text-xs text-slate-400 pt-1"></div>
+        <div id="admViewMasterTgId" class="text-[11px] font-mono text-slate-400"></div>
+      </div>
+      <div id="admViewMasterActions" class="grid grid-cols-2 gap-2 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ЗАКАЗЧИКА В АДМИНКЕ -->
+  <div id="adminEditUserBackdrop" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111924] border border-emerald-500/45 rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black uppercase text-emerald-400">Редактирование заказчика</span>
+        <button type="button" onclick="closeAdminEditUserModal()" class="w-8 h-8 rounded-xl bg-white/10 text-white text-xs font-bold">✕</button>
+      </div>
+      <input id="admEditUTgId" type="hidden" />
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Имя заказчика</label>
+        <input id="admEditUName" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Район / Метро</label>
+          <input id="admEditUDistrict" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Баланс MP-бонусов</label>
+          <input id="admEditUBonus" type="number" class="w-full bg-[#0b1119] text-amber-300 font-black text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Статус аккаунта</label>
+        <select id="admEditUStatus" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none">
+          <option value="active">✅ Активен</option>
+          <option value="banned">🚫 Заблокирован</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-slate-400 mb-1">Заметка админа</label>
+        <input id="admEditUNote" type="text" class="w-full bg-[#0b1119] text-white text-xs rounded-xl px-3 py-2 border border-white/15 outline-none" />
+      </div>
+      <button type="button" onclick="saveAdminEditedUser()" class="w-full py-3 rounded-2xl pro-accent-btn text-xs font-black uppercase">
+        💾 Сохранить заказчика
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ПРЯМОГО СООБЩЕНИЯ ОТ АДМИНА -->
+  <div id="adminDirectMsgBackdrop" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111924] border border-emerald-500/45 rounded-3xl p-5 space-y-3">
+      <h3 class="text-sm font-black text-white">💬 Написать мастеру: <span id="admMsgMasterName" class="text-emerald-300"></span></h3>
+      <textarea id="admMsgTextInput" rows="3" placeholder="Введите текст уведомления от администрации МАСТЕР ПРО..." class="w-full bg-[#0b1119] text-white text-xs rounded-2xl p-3 border border-emerald-500/25 outline-none"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeAdminDirectMsg()" class="py-2.5 rounded-2xl bg-white/10 text-xs font-bold text-slate-300">Отмена</button>
+        <button type="button" onclick="sendAdminDirectMsg()" class="py-2.5 rounded-2xl pro-accent-btn text-xs font-black">Отправить</button>
       </div>
     </div>
   </div>
@@ -797,6 +1021,7 @@
     }
 
     const TOOL_ICONS = {
+      ceilings: `<svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M18.36 5.64l-2.12 2.12"/><path d="M22 12h-3"/><path d="M5.64 5.64l2.12 2.12"/><path d="M2 12h3"/><path d="M4 17h16"/><path d="M6 21h12"/></svg>`,
       handyman: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
       plumbing: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
       electric: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
@@ -804,10 +1029,26 @@
       movers: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
       locks: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`,
       appliances: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><line x1="8" y1="6" x2="8.01" y2="6"/><line x1="12" y1="6" x2="12.01" y2="6"/></svg>`,
+      renovation: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 9v6"/><path d="M15 3v6"/><path d="M15 15v6"/></svg>`,
       cleaning: `<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M18.5 5.5l-2 2"/><path d="M21 12h-3"/><path d="M5.5 5.5l2 2"/><path d="M3 12h3"/><circle cx="12" cy="12" r="3"/></svg>`
     };
 
     const SERVICE_CATEGORIES = [
+      {
+        id: 'Натяжные потолки',
+        title: 'Натяжные потолки',
+        subtitle: 'от 650 ₽/м²',
+        icon: '✨',
+        svgIcon: TOOL_ICONS.ceilings,
+        defaultBudget: 14900,
+        defaultTask: 'Монтаж натяжного потолка MSD Premium + световые линии / ниша ПК-5',
+        chips: [
+          { label: 'Матовый потолок MSD Premium (от 650 ₽/м²)', price: 6500 },
+          { label: 'Теневой профиль EuroKRAAB + ниша ПК-5', price: 14900 },
+          { label: 'Срочный слив воды после затопления (24/7)', price: 2500 }
+        ],
+        cover: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80'
+      },
       {
         id: 'Муж на час',
         title: 'Муж на час',
@@ -914,6 +1155,21 @@
         cover: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80'
       },
       {
+        id: 'Ремонт и отделка',
+        title: 'Ремонт и отделка',
+        subtitle: 'от 700 ₽/м²',
+        icon: '🧱',
+        svgIcon: TOOL_ICONS.renovation,
+        defaultBudget: 4500,
+        defaultTask: 'Укладка плитки / керамогранита или ламината под ключ',
+        chips: [
+          { label: 'Укладка плитки / фартука (за 1 м²)', price: 1500 },
+          { label: 'Укладка ламината / кварцвинила', price: 2500 },
+          { label: 'Покраска стен / поклейка обоев', price: 3200 }
+        ],
+        cover: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=600&q=80'
+      },
+      {
         id: 'Клининг',
         title: 'Клининг & Уборка',
         subtitle: 'от 2 400 ₽',
@@ -932,6 +1188,66 @@
 
     const INITIAL_MASTERS = [
       {
+        id: 'mp_pt_1',
+        name: 'Студия «Невадо» • Натяжные потолки СПб',
+        category: 'Натяжные потолки',
+        categories: ['Натяжные потолки', 'Электрика'],
+        district: 'Весь СПб и ЛО • Бесплатный лазерный замер',
+        experience: 'Опыт 12 лет • EuroKRAAB, SLOTT, MSD Premium',
+        rating: '4.99',
+        rating_count: 285,
+        badge: 'VIP • TOP',
+        status: 'approved',
+        is_verified: 1,
+        is_boosted: 1,
+        is_accepting_orders: 1,
+        accept_bonuses: 1,
+        max_bonus_pct: 20,
+        tg_id: '7888338806',
+        admin_note: 'Топ-партнёр по потолкам в СПб и Мурино',
+        work_photo: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80',
+        bio: 'Монтаж натяжных потолков MSD Premium, Bauf и ткани Descor без пыли (перфораторы с пылесборником и безопасные композитные баллоны). Теневой профиль EuroKRAAB, световые линии SLOTT, скрытые карнизы ПК-5, треки 48V.',
+        services: [
+          { title: 'Матовый потолок MSD Premium с установкой (за 1 м²)', price: 650 },
+          { title: 'Теневой потолок EuroKRAAB под ключ (за 1 м²)', price: 1300 },
+          { title: 'Скрытая ниша под карниз ПК-5 (за 1 пог. метр)', price: 2200 },
+          { title: 'Студия под ключ (полотно + 6 светильников GX53)', price: 14900 }
+        ],
+        reviews: [
+          { client_name: 'Олег Н. (Комендантский)', rating: 5, tags: '🛠️ Проф. инструмент, 🧹 Убрал за собой', comment: 'Сделали теневые потолки EuroKRAAB и ниши под шторы во всей двушке за 1 день, ни пылинки!' },
+          { client_name: 'Кирилл С. (Кудрово)', rating: 5, tags: '💰 Честная цена', comment: 'Честная смета на замере, цена после монтажа не выросла ни на рубль.' }
+        ]
+      },
+      {
+        id: 'mp_pt_2',
+        name: 'Аварийный Слив Воды & Потолок-Питер 24/7',
+        category: 'Натяжные потолки',
+        categories: ['Натяжные потолки', 'Муж на час'],
+        district: 'Приморский / Мурино / Центр / Кудрово',
+        experience: 'Опыт 10 лет • Срочный выезд за 45 мин',
+        rating: '4.98',
+        rating_count: 211,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
+        is_boosted: 0,
+        is_accepting_orders: 1,
+        accept_bonuses: 1,
+        max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: 'Дежурная бригада по сливу воды и световым линиям',
+        work_photo: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=600&q=80',
+        bio: 'Срочный слив воды после затопления соседями без разрыва и замены полотна, просушка тепловой пушкой. Также монтируем парящие потолки, световые линии 30/50 мм и магнитные треки.',
+        services: [
+          { title: 'Срочный слив воды (до 100 л) + прогрев полотна', price: 2500 },
+          { title: 'Световые линии с LED-лентой 24V (за 1 м.п.)', price: 2900 },
+          { title: 'Ремонт пореза / замена полотна после аварии', price: 3500 }
+        ],
+        reviews: [
+          { client_name: 'Елена М. (Мурино)', rating: 5, tags: '⏱ Приехал за 40 мин', comment: 'Затопили соседи сверху — мастер приехал за 40 минут, слил 6 вёдер воды и вытянул потолок как новый!' }
+        ]
+      },
+      {
         id: 'mp_1',
         name: 'Дмитрий Волков • Мастер-универсал',
         category: 'Муж на час',
@@ -940,10 +1256,15 @@
         experience: 'Опыт 9 лет • Проф. инструмент Bosch',
         rating: '4.99',
         rating_count: 148,
+        badge: 'VIP • TOP',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 1,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=600&q=80',
         bio: 'Выполняю любой мелкий бытовой ремонт по СПб: навеска ТВ на бетон и гипрок, карнизы, зеркала, сборка шкафов, замена розеток и смесителей. Перфоратор с пылесосом и весь крепёж всегда в багажнике.',
         services: [
@@ -965,10 +1286,15 @@
         experience: 'Опыт 12 лет • Аварийный выезд 35 мин',
         rating: '4.98',
         rating_count: 242,
+        badge: 'VIP • TOP',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 1,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=600&q=80',
         bio: 'Круглосуточная помощь сантехников по СПб и ЛО. Устранение протечек, засоров, замена смесителей, сифонов, унитазов, подключение стиральных и посудомоечных машин. Запчасти и гибкие подводки с собой.',
         services: [
@@ -984,15 +1310,20 @@
         id: 'mp_3',
         name: 'ЭлектроЩит Про • Инженер-электрик',
         category: 'Электрика',
-        categories: ['Электрика', 'Муж на час'],
+        categories: ['Электрика', 'Муж на час', 'Натяжные потолки'],
         district: 'Калининский / Центральный / Мурино',
         experience: 'Опыт 10 лет • Допуск до 1000В',
         rating: '4.99',
         rating_count: 164,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 1,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 15,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80',
         bio: 'Устранение короткого замыкания, переборка электрощитов ABB/Schneider, установка реле напряжения, перенос розеток на кухне, навеска люстр и трекового освещения.',
         services: [
@@ -1013,10 +1344,15 @@
         experience: 'Опыт 10 лет • Кухни и шкафы-купе',
         rating: '4.98',
         rating_count: 214,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 0,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80',
         bio: 'Профессиональная сборка кухонь, шкафов-купе, гардеробных, кроватей. Выпил столешниц под мойку и варочную панель с герметизацией.',
         services: [
@@ -1037,10 +1373,15 @@
         experience: 'Опыт 14 лет • Мебельные фургоны',
         rating: '4.97',
         rating_count: 390,
+        badge: 'VIP • TOP',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 1,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80',
         bio: 'Чистые мебельные Газели с ремнями фиксации и крепкие трезвые грузчики. Квартирные переезды, перевозка холодильников стоя, подъём стройматериалов.',
         services: [
@@ -1061,10 +1402,15 @@
         experience: 'Опыт 11 лет • Прибытие за 25 мин',
         rating: '4.99',
         rating_count: 278,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 0,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 15,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=600&q=80',
         bio: 'Аккуратное вскрытие дверных замков без повреждения двери, замена цилиндров Cisa/Mottura/Kale, регулировка окон ПВХ и замена уплотнителя Schlegel.',
         services: [
@@ -1085,10 +1431,15 @@
         experience: 'Опыт 14 лет • Оригинальные запчасти',
         rating: '4.98',
         rating_count: 312,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 0,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80',
         bio: 'Ремонт стиральных машин, посудомоек и холодильников на дому за 1 визит. Помпы, ТЭНы, подшипники, модули Bosch, LG, Samsung, Electrolux с собой.',
         services: [
@@ -1101,6 +1452,35 @@
         ]
       },
       {
+        id: 'mp_9',
+        name: 'Сити-Мастер • Плитка и Отделка СПб',
+        category: 'Ремонт и отделка',
+        categories: ['Ремонт и отделка', 'Натяжные потолки'],
+        district: 'Выборгский / Приморский / Мурино',
+        experience: 'Опыт 12 лет • Запил углов 45°',
+        rating: '4.98',
+        rating_count: 186,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
+        is_boosted: 0,
+        is_accepting_orders: 1,
+        accept_bonuses: 1,
+        max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
+        work_photo: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=600&q=80',
+        bio: 'Облицовка санузлов и фартуков керамогранитом, укладка ламината и кварцвинила ёлочкой, подготовка стен и покраска безвоздушным методом.',
+        services: [
+          { title: 'Укладка керамической плитки / керамогранита (за 1 м²)', price: 1500 },
+          { title: 'Укладка ламината / кварцвинила (за 1 м²)', price: 550 },
+          { title: 'Укладка кухонного фартука под ключ', price: 4500 }
+        ],
+        reviews: [
+          { client_name: 'Денис Л. (Озерки)', rating: 5, tags: '🛠️ Проф. инструмент', comment: 'Безупречные углы под 45 градусов и аккуратная эпоксидная затирка!' }
+        ]
+      },
+      {
         id: 'mp_8',
         name: 'CleanLine СПб • Клининг',
         category: 'Клининг',
@@ -1109,10 +1489,15 @@
         experience: 'Опыт 10 лет • Оплата после приёмки',
         rating: '4.98',
         rating_count: 342,
+        badge: 'VERIFIED',
+        status: 'approved',
+        is_verified: 1,
         is_boosted: 0,
         is_accepting_orders: 1,
         accept_bonuses: 1,
         max_bonus_pct: 20,
+        tg_id: 'manual',
+        admin_note: '',
         work_photo: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80',
         bio: 'Поддерживающая и генеральная уборка квартир, уборка после ремонта со снятием строительной пыли, мойка окон и химчистка диванов экстрактором Kärcher.',
         services: [
@@ -1126,13 +1511,13 @@
       }
     ];
 
-    const STORAGE_KEY = 'master_pro_spb_standalone_v1';
+    const STORAGE_KEY = 'master_pro_spb_standalone_v2';
 
     const state = {
       role: 'client',
       clientSubTab: 'order',
       masterSubTab: 'feed',
-      selectedCategory: 'Муж на час',
+      selectedCategory: 'Натяжные потолки',
       masterFilterCategory: 'Все',
       adminTab: 'overview',
       publicMastersList: [...INITIAL_MASTERS],
@@ -1141,6 +1526,32 @@
       openOrdersList: [],
       myMasterOffersList: [],
       allOrdersHistory: [],
+      allUsersList: [
+        {
+          tg_id: '7888338806',
+          name: currentUserFullName,
+          username: tgUser?.username ? '@' + tgUser.username : '@spb_client',
+          district: 'Приморский р-н • м. Комендантский пр.',
+          rating: 5.0,
+          orders_count: 3,
+          bonus_balance: 150,
+          status: 'active',
+          is_online: 1,
+          admin_note: 'Постоянный заказчик (СПб)'
+        },
+        {
+          tg_id: '512904318',
+          name: 'Екатерина С. (Мурино)',
+          username: '@katya_murino',
+          district: 'Мурино • м. Девяткино',
+          rating: 5.0,
+          orders_count: 2,
+          bonus_balance: 200,
+          status: 'active',
+          is_online: 1,
+          admin_note: 'Заказывала потолки и сборку шкафа'
+        }
+      ],
       offers: [],
       clientAllActiveChats: [],
       selectedOfferId: null,
@@ -1150,7 +1561,7 @@
         name: currentUserFullName,
         district: 'Приморский р-н • м. Комендантский пр.',
         avatar: '',
-        favorites: ['mp_1'],
+        favorites: ['mp_pt_1', 'mp_1'],
         visit_history: [],
         referrals_count: 1,
         referral_earned: 150,
@@ -1161,25 +1572,26 @@
         last_spin_ts: 0
       },
       myMasterProfile: {
-        id: 'mp_1',
-        name: 'Дмитрий Волков • Мастер-универсал',
-        category: 'Муж на час',
-        categories: ['Муж на час', 'Сборка мебели', 'Электрика'],
-        district: 'Приморский р-н • м. Комендантский пр.',
-        experience: 'Опыт 9 лет • Проф. инструмент Bosch',
+        id: 'mp_pt_1',
+        name: 'Студия «Невадо» • Натяжные потолки СПб',
+        category: 'Натяжные потолки',
+        categories: ['Натяжные потолки', 'Электрика'],
+        district: 'Весь СПб и ЛО • Бесплатный лазерный замер',
+        experience: 'Опыт 12 лет • EuroKRAAB, SLOTT, MSD Premium',
         is_accepting_orders: 1,
-        bio: 'Свой профессиональный инструмент Bosch/Makita, перфоратор с пылесосом, лазерный уровень. Гарантия на все работы 12 месяцев.',
+        bio: 'Монтаж натяжных потолков MSD Premium, Bauf и ткани Descor без пыли. Теневой профиль EuroKRAAB, световые линии SLOTT, скрытые карнизы ПК-5.',
         services: [
-          { title: 'Навеска ТВ на кронштейн + кабель-канал', price: 1500 },
-          { title: 'Монтаж потолочного карниза / зеркала', price: 1000 },
-          { title: 'Мастер на час (комплекс мелких задач)', price: 1200 }
+          { title: 'Матовый потолок MSD Premium с установкой (за 1 м²)', price: 650 },
+          { title: 'Теневой потолок EuroKRAAB под ключ (за 1 м²)', price: 1300 },
+          { title: 'Скрытая ниша под карниз ПК-5 (за 1 пог. метр)', price: 2200 }
         ]
       },
       tempOrderRefPhoto: '',
       searchSecondsLeft: 180,
       reviewStar: 5,
       clientSelectedReviewTags: [],
-      lastCompletedMasterInfo: null
+      lastCompletedMasterInfo: null,
+      adminMsgTargetName: ''
     };
 
     let syncTimer = null;
@@ -1191,7 +1603,8 @@
           guestProfile: state.guestProfile,
           myMasterProfile: state.myMasterProfile,
           openOrdersList: state.openOrdersList,
-          allOrdersHistory: state.allOrdersHistory
+          allOrdersHistory: state.allOrdersHistory,
+          allUsersList: state.allUsersList
         }));
       } catch (e) {}
     }
@@ -1215,6 +1628,9 @@
         }
         if (Array.isArray(data.allOrdersHistory)) {
           state.allOrdersHistory = data.allOrdersHistory;
+        }
+        if (Array.isArray(data.allUsersList) && data.allUsersList.length) {
+          state.allUsersList = data.allUsersList;
         }
       } catch (e) {}
     }
@@ -1389,6 +1805,7 @@
       if (!list) return;
 
       const items = state.publicMastersList.filter((m) => {
+        if ((m.status || 'approved') !== 'approved') return false;
         const mCats = Array.isArray(m.categories) && m.categories.length ? m.categories : [m.category];
         return mCats.includes(state.selectedCategory);
       });
@@ -2652,6 +3069,8 @@
     // =========================================================================
     // CRM-АДМИНКА (УПРАВЛЕНИЕ БАЗОЙ МАСТЕРОВ И ЗАЯВКАМИ)
     // =========================================================================
+    // ПОЛНАЯ CRM-АДМИНКА (БАЗА МАСТЕРОВ, АНКЕТЫ, ЗАЯВКИ И ЗАКАЗЧИКИ)
+    // =========================================================================
     function openAdminModal() {
       document.getElementById('adminModalBackdrop').classList.remove('hidden');
       renderAdminData();
@@ -2665,72 +3084,196 @@
       state.adminTab = tab;
       document.getElementById('admOverviewView').classList.toggle('hidden', tab !== 'overview');
       document.getElementById('admMastersView').classList.toggle('hidden', tab !== 'masters');
+      document.getElementById('admUsersView').classList.toggle('hidden', tab !== 'users');
+
       document.getElementById('admTabOverviewBtn').className = tab === 'overview'
         ? 'py-2 rounded-xl pro-accent-btn text-xs font-black'
         : 'py-2 rounded-xl text-slate-400 text-xs font-bold';
       document.getElementById('admTabMastersBtn').className = tab === 'masters'
         ? 'py-2 rounded-xl pro-accent-btn text-xs font-black'
         : 'py-2 rounded-xl text-slate-400 text-xs font-bold';
+      document.getElementById('admTabUsersBtn').className = tab === 'users'
+        ? 'py-2 rounded-xl pro-accent-btn text-xs font-black'
+        : 'py-2 rounded-xl text-slate-400 text-xs font-bold';
+    }
+
+    function resetDefaultMastersCatalog() {
+      state.publicMastersList = [...INITIAL_MASTERS];
+      persistState();
+      renderAdminData();
+      renderPublicMastersShowcase();
+      showToast('Каталог восстановлен', 'Загружены все базовые мастера и бригады СПб/ЛО', '🔄');
     }
 
     function renderAdminData() {
-      const onlineMasters = state.publicMastersList.filter((m) => Number(m.is_accepting_orders ?? 1) === 1);
+      ensureSampleOrdersForMasterFeed();
+      const onlineMasters = state.publicMastersList.filter((m) => Number(m.is_accepting_orders ?? 1) === 1 && (m.status || 'approved') === 'approved');
       document.getElementById('adminLiveSummaryBar').textContent =
-        `На линии: ${onlineMasters.length} из ${state.publicMastersList.length} мастеров • Заявок в системе: ${state.openOrdersList.length}`;
+        `На линии: ${onlineMasters.length} мастеров • Заказчиков: ${state.allUsersList.length} • Заявок: ${state.openOrdersList.length}`;
 
-      document.getElementById('adminOnlineMastersList').innerHTML = onlineMasters.map((m) => `
-        <div class="flex items-center justify-between bg-black/35 rounded-xl px-3 py-2">
-          <div>
-            <span class="font-bold text-white">${escapeHtml(m.name)}</span>
-            <span class="text-slate-400"> (${escapeHtml(m.category)})</span>
-          </div>
-          <span class="text-[10px] font-extrabold text-emerald-400">● На линии</span>
-        </div>
-      `).join('');
+      document.getElementById('adminOnlineMastersList').innerHTML = onlineMasters.length
+        ? onlineMasters.map((m) => `
+            <div onclick="openAdminMasterProfileView('${m.id}')" class="flex items-center justify-between bg-black/35 hover:bg-black/55 rounded-xl px-3 py-2 cursor-pointer transition">
+              <div>
+                <span class="font-bold text-white underline decoration-emerald-400/40">${escapeHtml(m.name)}</span>
+                <span class="text-slate-400"> (${escapeHtml(m.category)})</span>
+              </div>
+              <span class="text-[10px] font-extrabold text-emerald-400">● На линии</span>
+            </div>
+          `).join('')
+        : '<div class="text-[11px] text-slate-400">Сейчас ни один мастер не вышел на линию</div>';
 
       document.getElementById('adminOrdersList').innerHTML = state.openOrdersList.length
         ? state.openOrdersList.map((o) => `
-            <div class="bg-[#111924] rounded-2xl p-3 border border-white/10 space-y-1 text-xs">
+            <div class="bg-[#111924] rounded-2xl p-3 border border-white/10 space-y-1.5 text-xs">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-black text-white">${o.icon || '🛠️'} ${escapeHtml(o.task)}</span>
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">${Number(o.budget).toLocaleString('ru-RU')} ₽</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">${Number(o.budget).toLocaleString('ru-RU')} ₽</span>
               </div>
               <div class="text-[11px] text-slate-400">${escapeHtml(o.clientName || 'Заказчик')} • ${escapeHtml(o.district)}</div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-[10px] text-amber-300">${escapeHtml(o.category)}</span>
+                <button type="button" onclick="adminDeleteOrder('${o.id}')" class="text-[10px] text-rose-400 font-bold hover:underline">Удалить заявку</button>
+              </div>
             </div>
           `).join('')
         : '<div class="text-xs text-slate-400">Активных заявок пока нет</div>';
 
-      document.getElementById('adminMastersList').innerHTML = state.publicMastersList.map((m) => `
-        <div class="bg-[#111924] rounded-2xl p-3.5 border border-white/10 space-y-2 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-black text-white truncate">${escapeHtml(m.name)}</div>
-              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.category)} • ★ ${escapeHtml(m.rating)} • ${escapeHtml(m.district)}</div>
+      const searchQ = (document.getElementById('adminMastersSearchInput')?.value || '').trim().toLowerCase();
+      const filteredMasters = state.publicMastersList.filter((m) => {
+        if (!searchQ) return true;
+        const allCatsStr = (m.categories || [m.category]).join(' ');
+        return `${m.name} ${m.category} ${allCatsStr} ${m.district}`.toLowerCase().includes(searchQ);
+      });
+
+      document.getElementById('adminMastersList').innerHTML = filteredMasters.map((m) => {
+        const extraCats = (m.categories || []).filter((c) => c !== m.category);
+        const st = m.status || 'approved';
+        return `
+          <div class="bg-[#111924] rounded-2xl p-3.5 border border-white/10 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div onclick="openAdminMasterProfileView('${m.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer group">
+                <img src="${m.work_photo}" class="w-11 h-11 rounded-xl object-cover border border-emerald-400/35 shrink-0 group-hover:scale-105 transition" />
+                <div class="min-w-0">
+                  <div class="font-black text-white flex items-center gap-1.5 flex-wrap">
+                    <span class="truncate underline decoration-emerald-400/40 group-hover:text-emerald-300">${escapeHtml(m.name)}</span>
+                    ${Number(m.is_verified ?? 1) ? '<span class="text-[9px] font-black px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">✓ Проверен</span>' : ''}
+                    ${Number(m.is_accepting_orders ?? 1) ? '<span class="text-[10px] text-emerald-400">● на линии</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 truncate">⭐ ${escapeHtml(m.category)} • ★ ${escapeHtml(m.rating)} • ${escapeHtml(m.district)}</div>
+                  ${extraCats.length ? `<div class="text-[10px] text-amber-300 font-semibold mt-0.5">➕ Доп. направления: ${escapeHtml(extraCats.join(', '))}</div>` : ''}
+                </div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-white/10 text-emerald-300 shrink-0">${st}</span>
             </div>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${Number(m.is_boosted) ? 'bg-amber-400/20 text-amber-300' : 'bg-white/10 text-slate-300'} shrink-0">
-              ${Number(m.is_boosted) ? '⚡ ТОП' : 'PRO'}
-            </span>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="openAdminMasterProfileView('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white font-bold text-[11px]">👁️ Анкета</button>
+              <button type="button" onclick="openAdminEditMasterModal('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-[11px]">✏️ Изменить</button>
+              <button type="button" onclick="toggleAdminMasterVerified('${m.id}')" class="px-2.5 py-1.5 rounded-xl ${Number(m.is_verified ?? 1) ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-400'} font-bold text-[11px]">
+                ${Number(m.is_verified ?? 1) ? '✓ Проверен' : '☑️ Проверить'}
+              </button>
+              ${st !== 'approved' ? `<button type="button" onclick="moderateAdminMaster('${m.id}', 'approved')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-[11px]">✅ Одобрить</button>` : ''}
+              ${st !== 'rejected' ? `<button type="button" onclick="moderateAdminMaster('${m.id}', 'rejected')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-[11px]">🚫 Скрыть</button>` : ''}
+              <button type="button" onclick="toggleAdminMasterBoost('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-400/15 text-amber-300 font-bold text-[11px]">
+                ${Number(m.is_boosted) ? '⭐ Снять ТОП' : '⚡ ТОП-буст'}
+              </button>
+              <button type="button" onclick="openAdminDirectMsg('${escapeHtml(m.name)}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white font-bold text-[11px]">💬 Бот</button>
+              <button type="button" onclick="adminDeleteMaster('${m.id}', '${escapeHtml(m.name)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 font-bold text-[11px]">🗑️</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="toggleAdminMasterBoost('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 text-amber-300 font-bold text-[11px]">
-              ${Number(m.is_boosted) ? '⭐ Снять ТОП' : '⚡ Поднять в ТОП'}
-            </button>
-            <button type="button" onclick="toggleAdminMasterOnline('${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-emerald-300 font-bold text-[11px]">
-              ${Number(m.is_accepting_orders ?? 1) ? '🟢 На линии' : '⚪ Включить линию'}
-            </button>
+        `;
+      }).join('');
+
+      document.getElementById('adminUsersList').innerHTML = state.allUsersList.map((u) => `
+        <div class="bg-[#111924] rounded-2xl p-3 border border-white/10 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-black text-white truncate">
+              ${escapeHtml(u.name)} <span class="text-slate-400 font-normal">(${escapeHtml(u.username || '')})</span>
+              ${u.status === 'banned' ? '<span class="text-rose-400 text-[10px]">[Заблокирован]</span>' : '<span class="text-emerald-400 text-[10px]">● активен</span>'}
+            </div>
+            <div class="text-[11px] text-slate-400">★ ${Number(u.rating || 5).toFixed(2)} • Заявок: ${u.orders_count || 0} • Баланс: <b class="text-amber-300">${u.bonus_balance || 0} MP</b></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openAdminEditUserModal('${u.tg_id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-[11px]">✏️ Изменить</button>
+            <button type="button" onclick="openAdminDirectMsg('${escapeHtml(u.name)}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-white font-bold text-[11px]">💬</button>
           </div>
         </div>
       `).join('');
+    }
+
+    function openAdminMasterProfileView(masterId) {
+      const m = state.publicMastersList.find((x) => x.id === masterId);
+      if (!m) return;
+
+      document.getElementById('admViewMasterPhoto').src = m.work_photo;
+      document.getElementById('admViewMasterName').textContent = m.name;
+
+      const st = m.status || 'approved';
+      const chip = document.getElementById('admViewMasterStatusChip');
+      if (st === 'approved') {
+        chip.textContent = '✅ Опубликован';
+        chip.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+      } else if (st === 'pending') {
+        chip.textContent = '⏳ На проверке';
+        chip.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300';
+      } else {
+        chip.textContent = '🚫 Скрыт';
+        chip.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300';
+      }
+
+      document.getElementById('admViewMasterMeta').textContent = `${m.category} • ★ ${m.rating} • ${m.experience}`;
+      const extraCats = (m.categories || []).filter((c) => c !== m.category);
+      document.getElementById('admViewMasterCategories').textContent = extraCats.length
+        ? `🏷 Доп. направления: ${extraCats.join(', ')}`
+        : '🏷 Доп. направления: только основная категория';
+      document.getElementById('admViewMasterDistrict').textContent = `📍 Локация: ${m.district}`;
+      document.getElementById('admViewMasterBio').textContent = m.bio ? `📝 О мастере: ${m.bio}` : '';
+      document.getElementById('admViewMasterTgId').textContent = `ID / Контакт: ${m.tg_id || 'manual'} ${m.admin_note ? '• ' + m.admin_note : ''}`;
+
+      document.getElementById('admViewMasterActions').innerHTML = `
+        <button type="button" onclick="closeAdminMasterProfileView(); openAdminEditMasterModal('${m.id}')" class="py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">✏️ Редактировать</button>
+        <button type="button" onclick="closeAdminMasterProfileView(); openAdminDirectMsg('${escapeHtml(m.name)}')" class="py-2.5 rounded-2xl bg-white/10 text-white text-xs font-bold">💬 Написать в бот</button>
+        ${st !== 'approved' ? `<button type="button" onclick="moderateAdminMaster('${m.id}', 'approved'); closeAdminMasterProfileView();" class="py-2.5 rounded-2xl bg-emerald-500/25 text-emerald-300 text-xs font-black">✅ Одобрить</button>` : ''}
+        ${st !== 'rejected' ? `<button type="button" onclick="moderateAdminMaster('${m.id}', 'rejected'); closeAdminMasterProfileView();" class="py-2.5 rounded-2xl bg-rose-500/20 text-rose-300 text-xs font-bold">🚫 Скрыть</button>` : ''}
+      `;
+
+      document.getElementById('adminMasterProfileViewBackdrop').classList.remove('hidden');
+    }
+
+    function closeAdminMasterProfileView() {
+      document.getElementById('adminMasterProfileViewBackdrop').classList.add('hidden');
+    }
+
+    function moderateAdminMaster(masterId, decision) {
+      const m = state.publicMastersList.find((x) => x.id === masterId);
+      if (!m) return;
+      m.status = decision;
+      persistState();
+      renderAdminData();
+      renderPublicMastersShowcase();
+      showToast(decision === 'approved' ? 'Анкета опубликована!' : 'Анкета скрыта из витрины', m.name, '🛡️');
+    }
+
+    function toggleAdminMasterVerified(masterId) {
+      const m = state.publicMastersList.find((x) => x.id === masterId);
+      if (!m) return;
+      m.is_verified = Number(m.is_verified ?? 1) ? 0 : 1;
+      persistState();
+      renderAdminData();
+      renderPublicMastersShowcase();
+      showToast(m.is_verified ? 'Галочка «Проверен» поставлена ✓' : 'Галочка «Проверен» снята', m.name, '🛡️');
     }
 
     function toggleAdminMasterBoost(masterId) {
       const m = state.publicMastersList.find((x) => x.id === masterId);
       if (!m) return;
       m.is_boosted = Number(m.is_boosted) ? 0 : 1;
+      m.badge = m.is_boosted ? 'VIP • TOP' : 'VERIFIED';
       persistState();
       renderAdminData();
       renderPublicMastersShowcase();
-      showToast(m.is_boosted ? 'ТОП-статус включён!' : 'ТОП-статус снят', m.name, '⚡');
+      showToast(m.is_boosted ? 'ТОП-буст активирован!' : 'ТОП-буст снят', m.name, '⚡');
     }
 
     function toggleAdminMasterOnline(masterId) {
@@ -2742,10 +3285,222 @@
       renderPublicMastersShowcase();
     }
 
+    let adminEditMasterTempPhoto = '';
+    let adminEditMasterExtraCats = [];
+
+    function renderAdminEditMasterExtraCatsPills() {
+      const wrap = document.getElementById('admEditMExtraCatsPills');
+      if (!wrap) return;
+      const primaryCat = document.getElementById('admEditMCategory')?.value || 'Натяжные потолки';
+      wrap.innerHTML = SERVICE_CATEGORIES.map((c) => {
+        const isPrimary = c.id === primaryCat;
+        const isSelected = isPrimary || adminEditMasterExtraCats.includes(c.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleAdminEditMasterExtraCat('${c.id}')"
+            class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+              isPrimary
+                ? 'pro-accent-btn border-transparent'
+                : isSelected
+                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                  : 'bg-black/35 border-white/10 text-slate-400'
+            }"
+          >
+            ${c.icon} ${c.id} ${isPrimary ? '★' : (isSelected ? '✓' : '+')}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleAdminEditMasterExtraCat(catId) {
+      const primaryCat = document.getElementById('admEditMCategory')?.value || 'Натяжные потолки';
+      if (catId === primaryCat) return;
+      if (adminEditMasterExtraCats.includes(catId)) {
+        adminEditMasterExtraCats = adminEditMasterExtraCats.filter((x) => x !== catId);
+      } else {
+        adminEditMasterExtraCats.push(catId);
+      }
+      renderAdminEditMasterExtraCatsPills();
+    }
+
+    function openAdminEditMasterModal(masterId) {
+      const m = masterId ? state.publicMastersList.find((x) => x.id === masterId) : null;
+      document.getElementById('admEditMasterTitle').textContent = m ? `Редактирование: ${m.name}` : 'Новый мастер / бригада в каталог';
+      document.getElementById('admEditMId').value = m ? m.id : '';
+      document.getElementById('admEditMName').value = m ? m.name : '';
+      document.getElementById('admEditMCategory').value = m ? m.category : 'Натяжные потолки';
+      document.getElementById('admEditMDistrict').value = m ? m.district : 'Приморский р-н / Мурино / Весь СПб';
+      document.getElementById('admEditMTgId').value = m ? (m.tg_id || 'manual') : 'manual';
+      document.getElementById('admEditMRating').value = m ? (m.rating || '5.00') : '5.00';
+      document.getElementById('admEditMBadge').value = m ? (m.badge || 'VERIFIED') : 'VERIFIED';
+      document.getElementById('admEditMStatus').value = m ? (m.status || 'approved') : 'approved';
+      document.getElementById('admEditMExp').value = m ? (m.experience || '') : 'Опыт 8 лет • Проф. инструмент и гарантия';
+      const minP = m && Array.isArray(m.services) && m.services.length ? m.services[0].price : 1200;
+      document.getElementById('admEditMBasePrice').value = minP;
+      document.getElementById('admEditMBio').value = m ? (m.bio || '') : '';
+      document.getElementById('admEditMNote').value = m ? (m.admin_note || '') : '';
+      document.getElementById('admEditMVerified').checked = m ? Number(m.is_verified ?? 1) === 1 : true;
+      document.getElementById('admEditMBoosted').checked = m ? Number(m.is_boosted) === 1 : false;
+      document.getElementById('admEditMOnline').checked = m ? Number(m.is_accepting_orders ?? 1) === 1 : true;
+
+      adminEditMasterExtraCats = m && Array.isArray(m.categories)
+        ? m.categories.filter((c) => c !== m.category)
+        : [];
+      renderAdminEditMasterExtraCatsPills();
+
+      const catObj = SERVICE_CATEGORIES.find((c) => c.id === (m ? m.category : 'Натяжные потолки')) || SERVICE_CATEGORIES[0];
+      adminEditMasterTempPhoto = m?.work_photo || catObj.cover;
+      document.getElementById('admEditMPhotoPreview').src = adminEditMasterTempPhoto;
+      document.getElementById('adminEditMasterBackdrop').classList.remove('hidden');
+    }
+
+    function closeAdminEditMasterModal() {
+      document.getElementById('adminEditMasterBackdrop').classList.add('hidden');
+    }
+
+    async function handleAdminEditMasterPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      adminEditMasterTempPhoto = await compressImageDataUrl(file, 720, 0.82);
+      document.getElementById('admEditMPhotoPreview').src = adminEditMasterTempPhoto;
+    }
+
+    function saveAdminEditedMaster() {
+      const name = document.getElementById('admEditMName').value.trim();
+      if (!name) {
+        showToast('Укажите имя мастера', 'Поле имени не может быть пустым', '⚠️');
+        return;
+      }
+      const existingId = document.getElementById('admEditMId').value.trim();
+      const primaryCat = document.getElementById('admEditMCategory').value;
+      const allSelectedCats = Array.from(new Set([primaryCat, ...adminEditMasterExtraCats]));
+      const basePrice = Math.max(300, Number(document.getElementById('admEditMBasePrice').value) || 1200);
+
+      const updatedFields = {
+        name,
+        category: primaryCat,
+        categories: allSelectedCats,
+        district: document.getElementById('admEditMDistrict').value.trim() || 'Санкт-Петербург',
+        tg_id: document.getElementById('admEditMTgId').value.trim() || 'manual',
+        rating: document.getElementById('admEditMRating').value.trim() || '5.00',
+        badge: document.getElementById('admEditMBadge').value,
+        status: document.getElementById('admEditMStatus').value,
+        experience: document.getElementById('admEditMExp').value.trim(),
+        bio: document.getElementById('admEditMBio').value.trim(),
+        admin_note: document.getElementById('admEditMNote').value.trim(),
+        is_verified: document.getElementById('admEditMVerified').checked ? 1 : 0,
+        is_boosted: document.getElementById('admEditMBoosted').checked ? 1 : 0,
+        is_accepting_orders: document.getElementById('admEditMOnline').checked ? 1 : 0,
+        work_photo: adminEditMasterTempPhoto
+      };
+
+      if (existingId) {
+        const m = state.publicMastersList.find((x) => x.id === existingId);
+        if (m) {
+          Object.assign(m, updatedFields);
+          if (Array.isArray(m.services) && m.services.length) {
+            m.services[0].price = basePrice;
+          } else {
+            m.services = [{ title: `${primaryCat} (базовый выезд)`, price: basePrice }];
+          }
+        }
+      } else {
+        state.publicMastersList.unshift({
+          id: 'mp_custom_' + Date.now(),
+          rating_count: 1,
+          accept_bonuses: 1,
+          max_bonus_pct: 20,
+          services: [{ title: `${primaryCat} • Стандартный выезд и монтаж`, price: basePrice }],
+          reviews: [],
+          ...updatedFields
+        });
+      }
+
+      persistState();
+      closeAdminEditMasterModal();
+      renderAdminData();
+      renderPublicMastersShowcase();
+      showToast('Мастер сохранён!', 'Изменения сразу применены в каталоге', '💾');
+    }
+
+    function adminDeleteMaster(masterId, masterName) {
+      state.publicMastersList = state.publicMastersList.filter((m) => m.id !== masterId);
+      persistState();
+      renderAdminData();
+      renderPublicMastersShowcase();
+      showToast('Мастер удалён из базы', masterName, '🗑️');
+    }
+
+    function adminDeleteOrder(orderId) {
+      state.openOrdersList = state.openOrdersList.filter((o) => o.id !== orderId);
+      persistState();
+      renderAdminData();
+      renderMasterIncomingOrders();
+      showToast('Заявка удалена', orderId, '🗑️');
+    }
+
+    function openAdminEditUserModal(tgId) {
+      const u = state.allUsersList.find((x) => String(x.tg_id) === String(tgId));
+      if (!u) return;
+      document.getElementById('admEditUTgId').value = u.tg_id;
+      document.getElementById('admEditUName').value = u.name || 'Заказчик';
+      document.getElementById('admEditUDistrict').value = u.district || 'Санкт-Петербург';
+      document.getElementById('admEditUBonus').value = Number(u.bonus_balance || 0);
+      document.getElementById('admEditUStatus').value = u.status || 'active';
+      document.getElementById('admEditUNote').value = u.admin_note || '';
+      document.getElementById('adminEditUserBackdrop').classList.remove('hidden');
+    }
+
+    function closeAdminEditUserModal() {
+      document.getElementById('adminEditUserBackdrop').classList.add('hidden');
+    }
+
+    function saveAdminEditedUser() {
+      const targetTgId = document.getElementById('admEditUTgId').value;
+      const u = state.allUsersList.find((x) => String(x.tg_id) === String(targetTgId));
+      if (u) {
+        u.name = document.getElementById('admEditUName').value.trim() || 'Заказчик';
+        u.district = document.getElementById('admEditUDistrict').value.trim() || 'Санкт-Петербург';
+        u.bonus_balance = Math.max(0, Number(document.getElementById('admEditUBonus').value || 0));
+        u.status = document.getElementById('admEditUStatus').value;
+        u.admin_note = document.getElementById('admEditUNote').value.trim();
+        if (String(u.tg_id) === '7888338806') {
+          state.guestProfile.bonus_balance = u.bonus_balance;
+          state.guestProfile.name = u.name;
+          state.guestProfile.district = u.district;
+          renderGuestCabinet();
+          updateBonusDiscountPreview();
+        }
+      }
+      persistState();
+      closeAdminEditUserModal();
+      renderAdminData();
+      showToast('Данные заказчика обновлены', 'Баланс MP-бонусов и статус сохранены', '💾');
+    }
+
+    function openAdminDirectMsg(name) {
+      state.adminMsgTargetName = name;
+      document.getElementById('admMsgMasterName').textContent = name;
+      document.getElementById('admMsgTextInput').value = '';
+      document.getElementById('adminDirectMsgBackdrop').classList.remove('hidden');
+    }
+
+    function closeAdminDirectMsg() {
+      document.getElementById('adminDirectMsgBackdrop').classList.add('hidden');
+    }
+
+    function sendAdminDirectMsg() {
+      const text = document.getElementById('admMsgTextInput').value.trim();
+      if (!text) return;
+      closeAdminDirectMsg();
+      showToast('Уведомление отправлено!', `Получатель: ${state.adminMsgTargetName}`, '💬');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       restoreState();
       renderCategoryGrid();
-      selectServiceCategory('Муж на час');
+      selectServiceCategory('Натяжные потолки');
       renderGuestCabinet();
       updateBonusDiscountPreview();
     });
